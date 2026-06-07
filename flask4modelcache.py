@@ -2,6 +2,7 @@
 import asyncio
 
 from flask import Flask, request, jsonify
+from modelcache import cache
 from modelcache.cache import Cache
 from modelcache.embedding import EmbeddingModel
 
@@ -42,6 +43,11 @@ async def main():
             return jsonify(result), 500
 
     await asyncio.to_thread(app.run, host='0.0.0.0', port=5000)
+    
+    @app.route('/modelcache/ttl_stats', methods=['GET'])
+    def ttl_stats():
+     stats = cache.data_manager.ttl_manager.stats()
+     return jsonify({"status": "ok", "data": stats})
 
 
 if __name__ == '__main__':
